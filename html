@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Photo Booth Strip - Custom & Stiker Lucu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f9e6cf 0%, #ffe0b5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .hero-dance {
+            background: rgba(255,255,240,0.8);
+            border-radius: 60px;
+            padding: 12px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(3px);
+            transition: background 0.3s;
+        }
+        .hero-character {
+            font-size: 3.5rem;
+            animation: dance 0.8s infinite alternate ease-in-out;
+            background: #fff0b5;
+            border-radius: 100px;
+            padding: 5px 20px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .hero-text {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #a5673f;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+        }
+        @keyframes dance {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-12px) rotate(5deg); }
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+        }
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        .editor-area {
+            background: #fff2e0;
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .canvas-wrapper {
+            background: #ffe1b9;
+            border-radius: 32px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            box-shadow: inset 0 0 0 2px white, 0 10px 20px rgba(0,0,0,0.1);
+        }
+        canvas {
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            background: white;
+            cursor: crosshair;
+        }
+        .canvas-tools {
+            margin-top: 18px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .controls-area {
+            background: rgba(255, 245, 225, 0.95);
+            border-radius: 48px;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .control-section {
+            margin-bottom: 28px;
+            border-bottom: 2px dashed #ffcd94;
+            padding-bottom: 15px;
+        }
+        .control-section h3 {
+            color: #b45f2b;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #fff0db;
+            color: #aa6f42;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn.primary {
+            background: #ff8c42;
+            color: white;
+        }
+        .btn.success {
+            background: #4caf50;
+            color: white;
+        }
+        .btn.secondary {
+            background: #ffbc6e;
+            color: white;
+        }
+        .btn.warning {
+            background: #ff6b6b;
+            color: white;
+        }
+        .btn.small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.95);
+        }
+        .sticker-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .sticker-item {
+            width: 65px;
+            height: 65px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            font-size: 2.5rem;
+            overflow: hidden;
+        }
+        .sticker-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .sticker-item:hover {
+            transform: scale(1.05);
+            background: #ffefcf;
+        }
+        .theme-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .theme-btn {
+            background: #fad6a5;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .theme-btn.active {
+            background: #ff9f4a;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        #teksInput {
+            width: 100%;
+            padding: 8px;
+            border-radius: 30px;
+            border: 2px solid #ffcd94;
+            margin-bottom: 8px;
+            background: #fffaf2;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ffdfb0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffa559;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero-dance" id="heroDance">
+        <div class="hero-character" id="heroCharacter">🐟💃</div>
+        <div class="hero-text">Ayo Hias Strip Fotomu!</div>
+    </div>
+    <div class="dashboard">
+        <div class="editor-area">
+            <div class="canvas-wrapper">
+                <canvas id="photo-strip-canvas" width="500" height="700"></canvas>
+            </div>
+            <div class="canvas-tools">
+                <button id="downloadBtn" class="btn primary"><i class="fas fa-download"></i> Simpan Strip</button>
+                <button id="clearCanvasBtn" class="btn warning"><i class="fas fa-trash-alt"></i> Bersihkan Semua</button>
+            </div>
+        </div>
+        <div class="controls-area">
+            <div class="control-section">
+                <h3><i class="fas fa-camera"></i> Ambil / Upload Foto</h3>
+                <div class="button-group">
+                    <button id="openCameraBtn" class="btn secondary"><i class="fas fa-video"></i> Buka Kamera</button>
+                    <button id="capturePhotoBtn" class="btn success" disabled><i class="fas fa-camera-retro"></i> Jepret Foto</button>
+                    <input type="file" id="uploadPhotoInput" accept="image/*" style="display:none">
+                    <button id="uploadPhotoBtn" class="btn secondary"><i class="fas fa-upload"></i> Upload Gambar</button>
+                </div>
+                <div id="video-container" style="display:none; margin-top:10px;">
+                    <video id="videoFeed" autoplay playsinline muted style="width:100%; max-height:150px; background:#000;"></video>
+                </div>
+            </div>
+            <div class="control-section">
+                <h3><i class="fas fa-smile-wink"></i> Stiker Lucu</h3>
+                <div class="sticker-panel" id="defaultStickers"></div>
+            </div>
+            <div class="control-section">
+                <h3><i class="fas fa-images"></i> Stiker Custom</h3>
+                <input type="file" id="uploadStickerInput" accept="image/*" style="display:none">
+                <button id="addCustomStickerBtn" class="btn small"><i class="fas fa-plus-circle"></i> Upload Stiker Baru</button>
+                <div class="sticker-panel" id="customStickersPanel"></div>
+            </div>
+            <div class="control-section">
+                <h3><i class="fas fa-magic"></i> Filter Foto (Pilih Objek)</h3>
+                <select id="filterSelect">
+                    <option value="none">Tanpa Filter</option>
+                    <option value="grayscale">Grayscale</option>
+                    <option value="sepia">Sepia</option>
+                    <option value="vintage">Vintage</option>
+                    <option value="brightness">Brightness +30%</option>
+                    <option value="contrast">Contrast +20%</option>
+                    <option value="cartoon">Cartoon (Kontras Tinggi)</option>
+                </select>
+                <button id="applyFilterBtn" class="btn small">Terapkan ke Objek Terpilih</button>
+            </div>
+            <div class="control-section">
+                <h3><i class="fas fa-palette"></i> Tema Strip</h3>
+                <div class="theme-buttons">
+                    <button data-theme="aquarium" class="theme-btn">🐟 Akuarium</button>
+                    <button data-theme="cowboy" class="theme-btn">🤠 Cowboy</button>
+                    <button data-theme="cute" class="theme-btn">🎀 Imut & Lucu</button>
+                </div>
+            </div>
+            <div class="control-section">
+                <h3><i class="fas fa-font"></i> Tambah Teks Lucu</h3>
+                <input type="text" id="teksInput" placeholder="Ketik teks...">
+                <button id="addTextBtn" class="btn small">Tambah ke Strip</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // ========== INISIALISASI CANVAS ==========
+        const canvas = new fabric.Canvas('photo-strip-canvas');
+        canvas.setDimensions({ width: 500, height: 700 });
+        canvas.backgroundColor = '#fff8f0';
+        canvas.renderAll();
+
+        // ========== ELEMEN DOM ==========
+        const video = document.getElementById('videoFeed');
+        const videoContainer = document.getElementById('video-container');
+        const openCameraBtn = document.getElementById('openCameraBtn');
+        const captureBtn = document.getElementById('capturePhotoBtn');
+        const uploadPhotoInput = document.getElementById('uploadPhotoInput');
+        const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+        const filterSelect = document.getElementById('filterSelect');
+        const applyFilterBtn = document.getElementById('applyFilterBtn');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const teksInput = document.getElementById('teksInput');
+        const defaultStickersDiv = document.getElementById('defaultStickers');
+        const customStickersPanel = document.getElementById('customStickersPanel');
+        const uploadStickerInput = document.getElementById('uploadStickerInput');
+        const addCustomStickerBtn = document.getElementById('addCustomStickerBtn');
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        const heroCharacter = document.getElementById('heroCharacter');
+        const heroDance = document.getElementById('heroDance');
+
+        let currentStream = null;
+
+        // ========== STIKER DEFAULT (EMOJI) ==========
+        const defaultStickerList = [
+            '🐟', '🐠', '🐡', '🐙', '🐬', '🐳', '🤠', '🐮', '🐶', '🐱', '🐭', '🐹',
+            '🐰', '🦊', '🐻', '🐼', '🐨', '🐸', '🐒', '🐔', '🐧', '🐦', '🐴', '🐝',
+            '🐛', '🦋', '🐌', '🐞', '🐜', '🕷️', '🦂', '🐢', '🐍', '🦎', '🐙', '🦑',
+            '🦐', '🦀', '🐡', '🐠', '⭐', '❤️', '💖', '✨', '🎈', '🌸', '🌼', '🍭',
+            '🍬', '🍫', '🧸', '🌈', '🌟'
+        ];
+        const usedStickers = defaultStickerList.slice(0, 30);
+        usedStickers.forEach(emoji => {
+            const stickerDiv = document.createElement('div');
+            stickerDiv.className = 'sticker-item';
+            stickerDiv.innerText = emoji;
+            stickerDiv.style.fontSize = '2.8rem';
+            stickerDiv.addEventListener('click', () => {
+                const textObj = new fabric.Text(emoji, {
+                    fontSize: 60,
+                    fontFamily: 'Segoe UI Emoji, "Apple Color Emoji", "Noto Color Emoji", sans-serif',
+                    originX: 'center',
+                    originY: 'center',
+                    left: canvas.width / 2,
+                    top: canvas.height / 2,
+                    shadow: 'rgba(0,0,0,0.2) 2px 2px 5px',
+                    hasControls: true,
+                    hasBorders: true,
+                    selectable: true
+                });
+                canvas.add(textObj);
+                canvas.setActiveObject(textObj);
+                canvas.renderAll();
+            });
+            defaultStickersDiv.appendChild(stickerDiv);
+        });
+
+        // ========== STIKER CUSTOM ==========
+        addCustomStickerBtn.addEventListener('click', () => uploadStickerInput.click());
+        uploadStickerInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imgURL = event.target.result;
+                const stickerDiv = document.createElement('div');
+                stickerDiv.className = 'sticker-item';
+                const img = document.createElement('img');
+                img.src = imgURL;
+                stickerDiv.appendChild(img);
+                stickerDiv.addEventListener('click', () => {
+                    fabric.Image.fromURL(imgURL, (imgObj) => {
+                        imgObj.scaleToWidth(100);
+                        imgObj.set({
+                            left: canvas.width / 2,
+                            top: canvas.height / 2,
+                            originX: 'center',
+                            originY: 'center',
+                            hasControls: true,
+                            selectable: true
+                        });
+                        canvas.add(imgObj);
+                        canvas.setActiveObject(imgObj);
+                        canvas.renderAll();
+                    });
+                });
+                customStickersPanel.appendChild(stickerDiv);
+            };
+            reader.readAsDataURL(file);
+            uploadStickerInput.value = '';
+        });
+
+        // ========== KAMERA & CAPTURE ==========
+        openCameraBtn.addEventListener('click', async () => {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+                videoContainer.style.display = 'none';
+                captureBtn.disabled = true;
+                openCameraBtn.innerHTML = '<i class="fas fa-video"></i> Buka Kamera';
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                currentStream = stream;
+                video.srcObject = stream;
+                videoContainer.style.display = 'block';
+                captureBtn.disabled = false;
+                openCameraBtn.innerHTML = '<i class="fas fa-stop"></i> Tutup Kamera';
+            } catch (err) {
+                alert('Tidak dapat mengakses kamera: ' + err.message);
+            }
+        });
+
+        captureBtn.addEventListener('click', () => {
+            if (!currentStream) {
+                alert('Kamera belum dibuka!');
+                return;
+            }
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = video.videoWidth;
+            tempCanvas.height = video.videoHeight;
+            const ctx = tempCanvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+            const dataURL = tempCanvas.toDataURL('image/jpeg', 0.95);
+            fabric.Image.fromURL(dataURL, (img) => {
+                const maxSize = 280;
+                const scale = Math.min(maxSize / img.width, maxSize / img.height);
+                img.scale(scale);
+                img.set({
+                    left: canvas.width / 2,
+                    top: canvas.height / 2,
+                    originX: 'center',
+                    originY: 'center',
+                    cornerColor: '#ffaa66',
+                    hasControls: true,
+                    selectable: true
+                });
+                canvas.add(img);
+                canvas.setActiveObject(img);
+                canvas.renderAll();
+            });
+        });
+
+        // Upload foto dari galeri
+        uploadPhotoBtn.addEventListener('click', () => uploadPhotoInput.click());
+        uploadPhotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                fabric.Image.fromURL(event.target.result, (img) => {
+                    const maxSize = 280;
+                    const scale = Math.min(maxSize / img.width, maxSize / img.height);
+                    img.scale(scale);
+                    img.set({
+                        left: canvas.width / 2,
+                        top: canvas.height / 2,
+                        originX: 'center',
+                        originY: 'center',
+                        hasControls: true
+                    });
+                    canvas.add(img);
+                    canvas.setActiveObject(img);
+                    canvas.renderAll();
+                });
+            };
+            reader.readAsDataURL(file);
+            uploadPhotoInput.value = '';
+        });
+
+        // Filter
+        function applyFilterToObject(obj, filterType) {
+            if (!obj || !obj.filters) return;
+            obj.filters = [];
+            switch (filterType) {
+                case 'grayscale':
+                    obj.filters.push(new fabric.Image.filters.Grayscale());
+                    break;
+                case 'sepia':
+                    obj.filters.push(new fabric.Image.filters.Sepia());
+                    break;
+                case 'vintage':
+                    obj.filters.push(new fabric.Image.filters.Sepia());
+                    obj.filters.push(new fabric.Image.filters.Brightness({ brightness: -0.1 }));
+                    break;
+                case 'brightness':
+                    obj.filters.push(new fabric.Image.filters.Brightness({ brightness: 0.3 }));
+                    break;
+                case 'contrast':
+                    obj.filters.push(new fabric.Image.filters.Contrast({ contrast: 0.2 }));
+                    break;
+                case 'cartoon':
+                    obj.filters.push(new fabric.Image.filters.Contrast({ contrast: 0.4 }));
+                    obj.filters.push(new fabric.Image.filters.Brightness({ brightness: 0.1 }));
+                    break;
+                default: break;
+            }
+            obj.applyFilters();
+            canvas.renderAll();
+        }
+
+        applyFilterBtn.addEventListener('click', () => {
+            const activeObj = canvas.getActiveObject();
+            if (!activeObj) {
+                alert('Pilih objek foto/stiker gambar terlebih dahulu!');
+                return;
+            }
+            if (!(activeObj instanceof fabric.Image)) {
+                alert('Filter hanya dapat diterapkan ke foto/gambar (bukan teks emoji)');
+                return;
+            }
+            const filterVal = filterSelect.value;
+            applyFilterToObject(activeObj, filterVal);
+        });
+
+        // Tambah teks
+        addTextBtn.addEventListener('click', () => {
+            const text = teksInput.value.trim();
+            if (text === '') return;
+            const textObj = new fabric.Text(text, {
+                fontSize: 32,
+                fontFamily: 'Quicksand',
+                fill: '#b45f2b',
+                left: canvas.width / 2,
+                top: canvas.height / 2,
+                originX: 'center',
+                originY: 'center',
+                stroke: '#ffd966',
+                strokeWidth: 1,
+                shadow: 'rgba(0,0,0,0.2) 2px 2px 4px'
+            });
+            canvas.add(textObj);
+            canvas.setActiveObject(textObj);
+            canvas.renderAll();
+            teksInput.value = '';
+        });
+
+        // Download
+        downloadBtn.addEventListener('click', () => {
+            const dataURL = canvas.toDataURL({
+                format: 'png',
+                multiplier: 2,
+                quality: 1
+            });
+            const link = document.createElement('a');
+            link.download = 'photobooth-strip.png';
+            link.href = dataURL;
+            link.click();
+        });
+
+        // Clear canvas
+        clearCanvasBtn.addEventListener('click', () => {
+            canvas.clear();
+            canvas.backgroundColor = '#fff8f0';
+            canvas.renderAll();
+        });
+
+        // TEMA
+        function setTheme(theme) {
+            let heroEmoji = '🐟💃';
+            let heroTextBg = '#ffffff';
+            switch (theme) {
+                case 'aquarium':
+                    heroEmoji = '🐠🐟💃';
+                    heroTextBg = '#c3e2f7';
+                    canvas.setBackgroundColor(new fabric.Pattern({
+                        source: (function() {
+                            const patternCanvas = document.createElement('canvas');
+                            patternCanvas.width = 100;
+                            patternCanvas.height = 100;
+                            const ctx = patternCanvas.getContext('2d');
+                            ctx.fillStyle = '#7bc5ff';
+                            ctx.fillRect(0,0,100,100);
+                            ctx.fillStyle = '#4aa3df';
+                            for(let i=0;i<30;i++) {
+                                ctx.beginPath();
+                                ctx.arc(Math.random()*100, Math.random()*100, 2, 0, 2*Math.PI);
+                                ctx.fill();
+                            }
+                            return patternCanvas;
+                        })(),
+                        repeat: 'repeat'
+                    }), () => canvas.renderAll());
+                    break;
+                case 'cowboy':
+                    heroEmoji = '🤠🐎💃';
+                    heroTextBg = '#e0b87a';
+                    canvas.setBackgroundColor(new fabric.Pattern({
+                        source: (function() {
+                            const patternCanvas = document.createElement('canvas');
+                            patternCanvas.width = 80;
+                            patternCanvas.height = 80;
+                            const ctx = patternCanvas.getContext('2d');
+                            ctx.fillStyle = '#c9a87b';
+                            ctx.fillRect(0,0,80,80);
+                            ctx.strokeStyle = '#aa7a3c';
+                            ctx.lineWidth = 3;
+                            for(let i=0;i<5;i++) {
+                                ctx.beginPath();
+                                ctx.moveTo(0,i*20);
+                                ctx.lineTo(80,i*20);
+                                ctx.stroke();
+                            }
+                            return patternCanvas;
+                        })(),
+                        repeat: 'repeat'
+                    }), () => canvas.renderAll());
+                    break;
+                case 'cute':
+                    heroEmoji = '🎀🐣💖💃';
+                    heroTextBg = '#ffe0e7';
+                    canvas.setBackgroundColor(new fabric.Pattern({
+                        source: (function() {
+                            const patternCanvas = document.createElement('canvas');
+                            patternCanvas.width = 60;
+                            patternCanvas.height = 60;
+                            const ctx = patternCanvas.getContext('2d');
+                            ctx.fillStyle = '#ffb7c5';
+                            ctx.fillRect(0,0,60,60);
+                            ctx.fillStyle = '#ff90aa';
+                            ctx.beginPath();
+                            ctx.arc(15,15,5,0,2*Math.PI);
+                            ctx.fill();
+                            ctx.beginPath();
+                            ctx.arc(45,45,5,0,2*Math.PI);
+                            ctx.fill();
+                            return patternCanvas;
+                        })(),
+                        repeat: 'repeat'
+                    }), () => canvas.renderAll());
+                    break;
+                default: break;
+            }
+            if (theme !== 'aquarium' && theme !== 'cowboy' && theme !== 'cute') {
+                canvas.setBackgroundColor('#fff8f0', () => canvas.renderAll());
+            }
+            heroCharacter.innerText = heroEmoji;
+            heroDance.style.background = heroTextBg;
+            canvas.renderAll();
+        }
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.getAttribute('data-theme');
+                setTheme(theme);
+                themeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Aktifkan tema awal
+        setTheme('aquarium');
+        document.querySelector('[data-theme="aquarium"]').classList.add('active');
+    });
+</script>
+</body>
+</html>
